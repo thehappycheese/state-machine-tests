@@ -54,12 +54,12 @@ export function define_reducer<State extends { type: string }, Event extends { t
             const ctx: ReducerContext<State, Event> = {
                 enqueue_event: (event: Event) => event_queue.unshift(event),
                 spawn: (id, reducer, slice) => {
-                    if (id in children) throw new Error(`Child with id ${id} already exists`);
+                    if (children.has(id)) throw new Error(`Child with id ${id} already exists`);
                     children.set(id, { reducer, slice });
                 }
             }
 
-            const tuple = `${state.type}:${event.type}` as keyof typeof reducer_map;
+            const tuple = `${updated_state.type}:${current_event.type}` as keyof typeof reducer_map;
             const handler = reducer_map[tuple];
             if (handler) {
                 updated_state = (handler as Reducer<State, Event, State>)({
@@ -82,3 +82,4 @@ export function define_reducer<State extends { type: string }, Event extends { t
         return updated_state;
     };
 }
+
